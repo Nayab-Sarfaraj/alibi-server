@@ -55,6 +55,12 @@ class RecommendedDifficulty(StrEnum):
     EXPERT = "expert"
 
 
+class CaseCategory(StrEnum):
+    TRADITIONAL_CRIME = "TRADITIONAL_CRIME"
+    SOCIAL_EVERYDAY = "SOCIAL_EVERYDAY"
+    PSYCHOLOGICAL_THRILLER = "PSYCHOLOGICAL_THRILLER"
+
+
 class PublicationState(StrEnum):
     DRAFT = "draft"
     PUBLISHED = "published"
@@ -143,7 +149,18 @@ class Case(Base):
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     slug: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     description: Mapped[str] = mapped_column(Text, nullable=False)
-    categories: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False)
+    categories: Mapped[list[CaseCategory]] = mapped_column(
+        ARRAY(
+            SQLEnum(
+                CaseCategory,
+                name="case_category",
+                values_callable=lambda enum: [item.value for item in enum],
+                native_enum=False,
+                create_constraint=False,
+            ),
+        ),
+        nullable=False,
+    )
     active: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
@@ -371,8 +388,7 @@ class Evidence(Base):
     )
     evidence_code: Mapped[str] = mapped_column(Text, nullable=False)
     evidence_type: Mapped[EvidenceType] = mapped_column(
-        EvidenceTypeText(),
-        nullable=False,
+        EvidenceTypeText(), nullable=False
     )
     description: Mapped[str] = mapped_column(Text, nullable=False)
     content_metadata: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)

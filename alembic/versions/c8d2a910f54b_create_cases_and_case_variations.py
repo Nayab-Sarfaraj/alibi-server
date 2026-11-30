@@ -166,6 +166,19 @@ def upgrade() -> None:
                     'Published case variations can only be retired';
             END IF;
 
+            IF OLD.publication_status::text IS DISTINCT FROM NEW.publication_status::text
+               AND NOT (
+                    (OLD.publication_status::text = 'draft'
+                     AND NEW.publication_status::text = 'published')
+                    OR (OLD.publication_status::text = 'published'
+                        AND NEW.publication_status::text = 'retired')
+               ) THEN
+                RAISE EXCEPTION
+                    'Invalid case variation publication status transition: % -> %',
+                    OLD.publication_status,
+                    NEW.publication_status;
+            END IF;
+
             IF OLD.publication_status::text IN ('published', 'retired')
                AND (
                     NEW.case_id IS DISTINCT FROM OLD.case_id
