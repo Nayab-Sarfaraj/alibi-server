@@ -6,6 +6,14 @@ from sqlalchemy.engine import Connection
 from alembic import context
 from app.core.config import settings
 from app.db.base import Base
+from app.modules.cases.models import (  # noqa: F401
+    CanonicalFact,
+    Case,
+    CasePack,
+    CaseVariation,
+    Evidence,
+    EvidenceFactLink,
+)
 from app.modules.users.models import User  # noqa: F401
 
 # this is the Alembic Config object, which provides
